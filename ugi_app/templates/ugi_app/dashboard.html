@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control | Clínica UGI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #004a99;
+            --accent: #00d2ff;
+            --dark: #0f172a;
+            --light-bg: #f8fafc;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            background: var(--light-bg); 
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background: var(--dark);
+            color: white;
+            position: fixed;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 30px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-brand span { color: var(--accent); }
+
+        .menu { list-style: none; padding: 20px 0; margin: 0; flex: 1; }
+        .menu li { padding: 5px 20px; }
+        .menu a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+        .menu a:hover, .menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        /* --- CONTENIDO --- */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid var(--border);
+        }
+
+        /* --- Dashboard --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 15px;
+            background: #f1f5f9;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        td {
+            padding: 20px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .paciente-name { font-weight: 600; color: var(--primary); display: block; }
+        .paciente-email { font-size: 0.85rem; color: var(--text-muted); }
+
+        .badge {
+            background: #ecfdf5;
+            color: #10b981;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* --- ESTADO VACÍO --- */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state i { font-size: 4rem; color: #cbd5e1; margin-bottom: 20px; }
+        .empty-state p { color: var(--text-muted); font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">CLÍNICA <span>UGI</span></div>
+        <ul class="menu">
+            <li><a href="#" class="active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="/clinica/reservar/"><i class="fas fa-plus-circle"></i> Nueva Reserva</a></li>
+            <li><a href="/admin/" target="_blank"><i class="fas fa-lock"></i> Admin Django</a></li>
+        </ul>
+    </aside>
+
+    <main class="main">
+        <div class="header">
+            <div>
+                <h1>Panel Administrativo</h1>
+                <p style="color: var(--text-muted);">Gestión de citas desde db.sqlite3</p>
+            </div>
+            <div style="font-weight: 600;">
+                <i class="fas fa-user-circle"></i> Ing. Diego Costa
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas %}
+                        <tr>
+                            <td>
+                                <span class="paciente-name">{{ cita.paciente_nombre }}</span>
+                                <span class="paciente-email">{{ cita.paciente_email }}</span>
+                            </td>
+                            <td>
+                                <i class="fas fa-user-md" style="color: var(--accent);"></i> 
+                                {{ cita.medico.nombre }}
+                            </td>
+                            <td style="color: var(--text-muted);">{{ cita.motivo }}</td>
+                            <td><span class="badge">REGISTRADA</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <i class="fas fa-database"></i>
+                                    <p>No se encontraron registros en el archivo <strong>db.sqlite3</strong>.</p>
+                                    <a href="/clinica/reservar/" style="color: var(--accent); text-decoration: none; font-weight: 600;">
+                                        Haz clic aquí para crear la primera reserva
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
